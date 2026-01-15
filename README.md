@@ -1,325 +1,80 @@
-# 🔐 Proyecto Completo de Autenticación
-
-Sistema de autenticación full-stack con React, Express.js y JWT.
-
-## 📁 Estructura del proyecto
-
-```
-autenticacion/
-├── backend/          # API RESTful con Express.js
-│   ├── routes/       # Rutas de la API
-│   ├── server.js     # Servidor principal
-│   └── package.json
-│
-├── frontend/         # Aplicación React
-│   ├── src/
-│   │   ├── components/   # Componentes de UI
-│   │   ├── context/      # Context API
-│   │   └── services/     # Servicios de API
-│   └── package.json
-│
-└── README.md        # Este archivo
-```
+## Preguntas de Reflexión (EN SUS PROPIAS PALABRAS)
 
-## 🎯 Características
+### Conceptuales:
 
-### Backend (Express.js)
-- ✅ API RESTful con Express
-- ✅ Autenticación con JWT (JSON Web Tokens)
-- ✅ Hash de contraseñas con bcrypt
-- ✅ Middleware de autenticación
-- ✅ Validación de datos
-- ✅ CORS configurado
-- ✅ Variables de entorno
-
-### Frontend (React)
-- ✅ React 18 con Hooks
-- ✅ Context API para gestión de estado
-- ✅ React Router v6 para navegación
-- ✅ Rutas protegidas
-- ✅ Formularios de login y registro
-- ✅ Dashboard protegido
-- ✅ UI moderna y responsiva
-- ✅ Persistencia de sesión
-
-## 🚀 Instalación rápida
-
-### 1. Instalar dependencias del backend
+1. **¿Qué vulnerabilidades de seguridad previenen las cookies HTTP-only que localStorage no puede prevenir? Crea una analogia de ejemplo para tu explicación**
 
-```bash
-cd backend
-npm install
-```
-
-### 2. Instalar dependencias del frontend
-
-```bash
-cd frontend
-npm install
-```
-
-## ▶️ Ejecutar el proyecto
-
-Necesitas dos terminales para ejecutar backend y frontend simultáneamente.
-
-### Terminal 1: Backend
-
-```bash
-cd backend
-npm run dev
-```
-
-El servidor se ejecutará en `http://localhost:3000`
-
-### Terminal 2: Frontend
-
-```bash
-cd frontend
-npm run dev
-```
-
-La aplicación se ejecutará en `http://localhost:5173`
-
-## 🌐 Uso de la aplicación
-
-### 1. Crear una cuenta
-
-1. Abre `http://localhost:5173`
-2. Haz clic en "Registrarse"
-3. Completa el formulario:
-   - Nombre completo
-   - Email
-   - Contraseña (mínimo 6 caracteres)
-   - Confirmar contraseña
-4. Haz clic en "Registrarse"
-
-### 2. Iniciar sesión
-
-1. Navega a "Iniciar Sesión"
-2. Ingresa tu email y contraseña
-3. Haz clic en "Iniciar Sesión"
-4. Serás redirigido al dashboard
-
-### 3. Explorar el dashboard
-
-- Verás tu información de usuario
-- Solo accesible para usuarios autenticados
-- Área protegida de la aplicación
-
-### 4. Cerrar sesión
-
-- Haz clic en "Cerrar Sesión" en la barra de navegación
-
-## 🧪 Probar la API
-
-### Usando curl
-
-#### Registrar usuario
-```bash
-curl -X POST http://localhost:3000/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"email":"test@example.com","password":"test123","name":"Test User"}'
-```
-
-#### Login
-```bash
-curl -X POST http://localhost:3000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"test@example.com","password":"test123"}'
-```
-
-#### Obtener perfil (reemplaza TOKEN)
-```bash
-curl http://localhost:3000/api/auth/me \
-  -H "Authorization: Bearer TOKEN"
-```
-
-### Usando Thunder Client / Postman
-
-1. Importa las peticiones desde la documentación del backend
-2. Prueba los endpoints:
-   - `POST /api/auth/register`
-   - `POST /api/auth/login`
-   - `GET /api/auth/me` (con token)
-   - `GET /api/protected` (con token)
-
-## 📚 Flujo de autenticación
-
-```mermaid
-sequenceDiagram
-    participant Usuario
-    participant Frontend
-    participant Backend
-    participant JWT
-
-    Usuario->>Frontend: 1. Ingresa credenciales
-    Frontend->>Backend: 2. POST /api/auth/login
-    Backend->>Backend: 3. Verifica contraseña
-    Backend->>JWT: 4. Genera token
-    JWT-->>Backend: 5. Token JWT
-    Backend-->>Frontend: 6. { token, user }
-    Frontend->>Frontend: 7. Guarda en localStorage
-    Frontend-->>Usuario: 8. Redirige a dashboard
-    
-    Usuario->>Frontend: 9. Accede a ruta protegida
-    Frontend->>Backend: 10. GET /api/protected + token
-    Backend->>JWT: 11. Verifica token
-    JWT-->>Backend: 12. Token válido
-    Backend-->>Frontend: 13. Datos protegidos
-    Frontend-->>Usuario: 14. Muestra contenido
-```
-
-## 🛡️ Seguridad
-
-### Backend
-- ✅ Contraseñas hasheadas con bcrypt (10 salt rounds)
-- ✅ Tokens JWT con expiración de 24 horas
-- ✅ Validación de datos de entrada
-- ✅ No se exponen contraseñas en respuestas
-- ✅ Middleware de autenticación para rutas protegidas
-
-### Frontend
-- ✅ Tokens almacenados en localStorage
-- ✅ Validación de formularios
-- ✅ Rutas protegidas con PrivateRoute
-- ✅ Redirección automática en sesión expirada
-- ✅ Manejo de errores
-
-## 🔧 Configuración
-
-### Variables de entorno (Backend)
-
-Crea un archivo `.env` en `backend/`:
-
-```env
-JWT_SECRET=tu-secreto-super-seguro-cambialo-en-produccion
-PORT=3000
-```
-
-### API URL (Frontend)
-
-Modifica en `frontend/src/services/authService.js`:
-
-```js
-const API_URL = 'http://localhost:3000/api/auth';
-```
-
-## 📖 Documentación adicional
-
-- [Backend README](backend/README.md) - Documentación detallada del backend
-- [Frontend README](frontend/README.md) - Documentación detallada del frontend
-- [Guía de Autenticación](../../recursos/autenticacion-react.md) - Guía comprensiva teórica
-
-## 🎓 Conceptos aprendidos
-
-### Backend
-- Creación de API RESTful con Express
-- Autenticación con JWT
-- Hash de contraseñas con bcrypt
-- Middleware personalizado
-- Manejo de errores
-- Variables de entorno
-
-### Frontend
-- React Hooks (useState, useEffect, useContext)
-- Context API para estado global
-- React Router v6
-- Componentes de orden superior (HOC)
-- Manejo de formularios
-- Peticiones HTTP con fetch
-- Persistencia de datos con localStorage
-
-### Arquitectura
-- Separación frontend/backend
-- Comunicación cliente-servidor
-- Autenticación basada en tokens
-- Rutas protegidas
-- Flujo de autenticación completo
-
-## 🚧 Mejoras sugeridas
-
-- [ ] Implementar refresh tokens
-- [ ] Agregar recuperación de contraseña
-- [ ] Roles y permisos de usuario
-- [ ] Autenticación con redes sociales (OAuth)
-- [ ] Verificación de email
-- [ ] Límite de intentos de login
-- [ ] Registro de actividad (logs)
-- [ ] Base de datos real (MongoDB, PostgreSQL)
-- [ ] Tests unitarios e integración
-- [ ] Deploy en producción
-
-## 🐛 Solución de problemas
-
-### Backend no inicia
-
-```
-Error: Cannot find module 'express'
-```
-
-**Solución**:
-```bash
-cd backend
-npm install
-```
-
-### Frontend no puede conectarse al backend
-
-```
-Error: Failed to fetch
-```
-
-**Solución**:
-- Verifica que el backend esté ejecutándose en `http://localhost:3000`
-- Verifica CORS en el backend
-
-### Token expirado
-
-```
-Error: Token inválido o expirado
-```
-
-**Solución**:
-- Cierra sesión y vuelve a iniciar sesión
-- Los tokens expiran en 24 horas
-
-## 📦 Tecnologías utilizadas
-
-### Backend
-- Node.js
-- Express.js
-- jsonwebtoken
-- bcryptjs
-- cors
-- dotenv
-
-### Frontend
-- React 18
-- React Router v6
-- Vite
-- CSS moderno
-
-## 👨‍💻 Desarrollo
-
-### Estructura de archivos clave
-
-**Backend**:
-- `server.js`: Servidor principal
-- `routes/auth.js`: Rutas de autenticación
-- `.env`: Variables de entorno
-
-**Frontend**:
-- `src/App.jsx`: Componente principal con rutas
-- `src/context/AuthContext.jsx`: Context API para autenticación
-- `src/services/authService.js`: Servicios de API
-- `src/components/`: Componentes de UI
-
-## 📝 Licencia
-
-Este es un proyecto educativo del curso de Desarrollo Web - PUCE-TEC.
-
----
-
-**Autor**: Curso Desarrollo Web  
-**Fecha**: Enero 2026  
-**Versión**: 1.0.0
+   Las cookies HTTP-only evitan que el código malicioso en la página web acceda a ellas, lo que previene ataques como XSS donde alguien inyecta scripts para robar datos. localStorage no tiene esa protección porque cualquier script en la página puede leerlo. Analogía: Es como tener tu dinero en una caja fuerte que solo el banco puede abrir (cookies HTTP-only), versus tenerlo en un cajón de tu escritorio que cualquiera en la casa puede revisar (localStorage).
+
+2. **¿Por qué es importante el atributo `sameSite: 'strict'` en las cookies?** Investiga: ¿Qué es un ataque CSRF (explica con una analogía) y cómo lo previene este atributo?
+
+   Es importante porque evita que las cookies se envíen automáticamente en solicitudes de otros sitios, protegiendo contra ataques CSRF. Un ataque CSRF es como si alguien te roba tu firma y la pone en un cheque falso para que el banco lo acepte sin que tú lo sepas. El atributo 'strict' asegura que las cookies solo se usen en el mismo sitio, bloqueando esas solicitudes cruzadas.
+
+3. **¿En qué escenarios NO sería recomendable usar cookies para autenticación, explica porque?**
+
+   No las usaría si necesito guardar mucha información, porque las cookies tienen límite de tamaño (como 4KB), o si es en computadoras públicas donde cualquiera podría verlas. También si no quiero que persistan mucho tiempo o si hay problemas con dominios diferentes, porque pueden ser inseguras sin configuraciones extras.
+
+### Técnicas:
+
+4. **¿Qué pasaría si olvidas agregar `credentials: 'include'` en las peticiones fetch del frontend?** Experimenta: Elimina temporalmente esta línea y describe el comportamiento observado.
+
+   Si lo olvidas, las cookies no se envían con las peticiones, así que el servidor no sabe que estás logueado y te trata como si no lo estuvieras. Probé quitándolo y vi que las solicitudes fallaban con errores de autenticación, como si el login no funcionara.
+
+5. **¿Por qué necesitamos configurar CORS con `credentials: true` en el backend?** Investiga: ¿Qué política de seguridad del navegador está en juego aquí?
+
+   Lo necesitamos para permitir que las cookies se envíen en solicitudes de otros dominios. La política del navegador es la Same-Origin Policy, que bloquea el envío de credenciales como cookies a sitios diferentes por seguridad, para evitar que sitios maliciosos roben datos. Con 'true', le decimos al navegador que está bien.
+
+6. **¿Cómo afecta el uso de cookies a la arquitectura si decides separar frontend y backend en dominios diferentes?** Investiga sobre cookies de terceros y las restricciones del navegador.
+
+   Complica las cosas porque las cookies se convierten en "de terceros" y los navegadores las restringen mucho, como bloqueándolas por defecto en algunos casos. Tendrías que configurar CORS y usar atributos como 'secure' y 'sameSite' correctamente, o considerar otras formas de autenticación. Básicamente, hace que sea más difícil mantener la sesión segura entre dominios separados.
+
+### Casos Prácticos:
+
+7. **Si estas implementando un mecanismo de "recordarme":**
+   - ¿Cómo modificarías `maxAge` de la cookie?
+   - ¿Qué consideraciones de seguridad debes tener?
+
+   Cambiaría maxAge a algo más largo, como 7 días en segundos (604800), para que dure más tiempo. Para seguridad, usaría 'secure' para HTTPS, 'httpOnly' para que no se acceda desde JS, y 'sameSite' para evitar CSRF. También pensaría en si es buena idea recordar tanto tiempo en dispositivos compartidos.
+
+8. **Maneja la expiración del token de forma elegante:**
+   - ¿Cómo manejarías a nivel de UX (experiencia de usuario) la expiración del token?
+   - ¿Cómo redirigirías al login sin perder el contexto de lo que estaba haciendo?
+
+   Mostraría un mensaje amigable como "Tu sesión expiró, por favor inicia sesión de nuevo" y redirigiría al login. Para no perder contexto, guardaría la página actual o el formulario en localStorage antes de redirigir, y después del login lo restauraría para que el usuario siga donde estaba.
+
+### Debugging:
+
+9. **Imagina que recibes el error "Cannot set headers after they are sent to the client":**
+    - ¿Qué podría estar causándolo en el contexto de cookies?
+    - ¿En qué orden deben ejecutarse `res.cookie()` y `res.json()`?
+
+   Podría ser porque estoy intentando enviar múltiples respuestas, como llamar res.json() dos veces o después de res.cookie(). En el contexto de cookies, si configuro la cookie después de enviar la respuesta, pasa eso. res.cookie() debe ir antes de res.json(), porque primero configuras headers y luego envías el cuerpo.
+
+10. **Las cookies no se están guardando en el navegador:**
+    - Lista 3 posibles causas y cómo verificarias cada una (algunas causas podrían tener mas de una solución)
+
+    1. El dominio no coincide: Verifica en las dev tools del navegador si la cookie tiene el dominio correcto; si no, ajusta el atributo 'domain' en el servidor.
+    2. Falta 'secure' en HTTP: Si no es HTTPS, no se guarda; verifica habilitando HTTPS o quitando 'secure' para pruebas locales.
+    3. Bloqueo del navegador: Podría estar bloqueando cookies de terceros; verifica en configuraciones de privacidad y usa 'sameSite' apropiado, o prueba en modo incógnito.
+
+### Arquitectura:
+
+11. **Compara localStorage vs Cookies:**
+    - Crea una tabla con al menos 5 criterios de comparación
+    - ¿Describe un caso específico en el que usarías cada uno respectivamente y porque?
+
+    | Criterio          | localStorage                          | Cookies                               |
+    |-------------------|---------------------------------------|---------------------------------------|
+    | Capacidad         | Hasta 5-10MB                          | Solo 4KB                              |
+    | Seguridad         | Accesible desde JS, vulnerable a XSS  | HTTP-only previene XSS                |
+    | Expiración        | No expira automáticamente             | Se puede setear con maxAge            |
+    | Envío automático  | No se envía con requests              | Sí, con cada request al dominio       |
+    | Uso típico       | Datos no sensibles, como preferencias| Autenticación y sesiones              |
+
+    Usaría localStorage para guardar preferencias del usuario, como el tema oscuro, porque no es sensible y no necesita enviarse al servidor. Usaría cookies para login, porque se envían automáticamente y el servidor las lee para verificar quién eres.
+
+12. **Diseña una estrategia de migración (en algún ámbito, stack tecnológico, infraestructura, dominio, etc) para una aplicación en producción:**
+    - ¿Cómo harías la transición sin afectar a usuarios activos? Describe con un ejemplo práctico en el ámbito seleccionado
+    - ¿Qué pasos de rollback implementarías?
+
+    Elegí migrar a un nuevo servidor en la nube. Para no afectar usuarios, usaría un load balancer que envíe parte del tráfico al nuevo servidor gradualmente (como 10% al día), monitoreando errores. Una vez que todo esté bien, cambio todo el tráfico. Para rollback, tendría una copia del código anterior lista para desplegar rápido, y un botón en el load balancer para revertir el tráfico al servidor viejo si algo sale mal.

@@ -3,188 +3,158 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const router = express.Router();
 
-// Simulación de base de datos en memoria
+// Base de datos volátil
+// Array simulado de usuarios para pruebas (en producción usar una BD real)
 let users = [
-  // Usuario de prueba precargado
   {
     id: 1,
     email: 'admin@example.com',
-    password: '$2a$10$YourHashedPasswordHere', // Se hashea en el registro
+    password: '$2a$10$YourHashedPasswordHere',
     name: 'Administrador',
     role: 'admin',
     createdAt: new Date('2024-01-01')
   }
 ];
+// ID autoincremental para nuevos usuarios
 let nextId = 2;
 
-// POST /api/auth/register - Registro de usuario
+// --- REGISTRO ---
+// Ruta POST para registrar un nuevo usuario
 router.post('/register', async (req, res) => {
   try {
+    // Extrae datos del body de la request
     const { email, password, name } = req.body;
 
-    // Validación
+    // Validaciones básicas: verifica que todos los campos estén presentes
     if (!email || !password || !name) {
-      return res.status(400).json({ 
-        error: 'Todos los campos son obligatorios' 
-      });
+      return res.status(400).json({ error: 'Faltan datos requeridos' });
     }
 
-    // Validar formato de email
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return res.status(400).json({ 
-        error: 'Formato de email inválido' 
-      });
-    }
-
-    // Validar longitud de contraseña
-    if (password.length < 6) {
-      return res.status(400).json({ 
-        error: 'La contraseña debe tener al menos 6 caracteres' 
-      });
-    }
-
-    // Verificar si el usuario ya existe
-    const existingUser = users.find(u => u.email === email);
-    if (existingUser) {
-      return res.status(400).json({ 
-        error: 'El email ya está registrado' 
-      });
-    }
-
-    // Hash de la contraseña
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    // Crear nuevo usuario
+    // Hashea la contraseña con bcrypt para seguridad
+    const hashed = await bcrypt.hash(password, 10);
+    // Crea un nuevo objeto de usuario
     const newUser = {
       id: nextId++,
       email,
-      password: hashedPassword,
+      password: hashed,
       name,
       role: 'user',
       createdAt: new Date()
     };
 
+    // Añade el usuario al array simulado
     users.push(newUser);
 
-    // Generar token
-    const token = jwt.sign(
-      { 
-        userId: newUser.id, 
-        email: newUser.email,
-        role: newUser.role 
-      },
+    // Genera un token JWT con datos del usuario
+    const accessToken = jwt.sign(
+      { userId: newUser.id, role: newUser.role },
       process.env.JWT_SECRET,
       { expiresIn: '24h' }
     );
 
-    // No enviar la contraseña al cliente
-    const { password: _, ...userWithoutPassword } = newUser;
+    // Crea una versión limpia del usuario sin la contraseña
+    const { password: _, ...cleanUser } = newUser;
 
-    console.log(`✅ Usuario registrado: ${email}`);
+    // Configuración de la Cookie con nombre diferente
+    // Envía respuesta con cookie HTTP-only y datos del usuario
+    res.status(201)
+      .cookie('auth_session', accessToken, {
+        httpOnly: true,
+        secure: false, // Cambiar a true en producción
+        sameSite: 'lax',
+        maxAge: 86400000 // 24h
+      })
+      .json({
+        status: 'success',
+        message: 'Registro completado',
+        user: cleanUser
+      });
 
-    res.status(201).json({
-      message: 'Usuario registrado exitosamente',
-      token,
-      user: userWithoutPassword
-    });
   } catch (error) {
-    console.error('Error en registro:', error);
-    res.status(500).json({ error: 'Error en el servidor' });
+    // Manejo de errores internos
+    res.status(500).json({ error: 'Fallo interno en registro' });
   }
 });
 
-// POST /api/auth/login - Inicio de sesión
+// --- LOGIN ---
+// Ruta POST para iniciar sesión
 router.post('/login', async (req, res) => {
   try {
+    // Extrae email y password del body
     const { email, password } = req.body;
 
-    // Validación
-    if (!email || !password) {
-      return res.status(400).json({ 
-        error: 'Email y contraseña son obligatorios' 
-      });
-    }
-
-    // Buscar usuario
+    // Busca el usuario por email
     const user = users.find(u => u.email === email);
-    if (!user) {
-      return res.status(401).json({ 
-        error: 'Credenciales inválidas' 
-      });
+    // Verifica si existe y si la contraseña coincide
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({ error: 'Acceso denegado: Datos incorrectos' });
     }
 
-    // Verificar contraseña
-    const isValidPassword = await bcrypt.compare(password, user.password);
-    if (!isValidPassword) {
-      return res.status(401).json({ 
-        error: 'Credenciales inválidas' 
-      });
-    }
-
-    // Generar token
-    const token = jwt.sign(
-      { 
-        userId: user.id, 
-        email: user.email, 
-        role: user.role 
-      },
+    // Genera token JWT para la sesión
+    const accessToken = jwt.sign(
+      { userId: user.id, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: '24h' }
     );
 
-    // No enviar la contraseña al cliente
-    const { password: _, ...userWithoutPassword } = user;
+    // Versión limpia del usuario sin contraseña
+    const { password: _, ...cleanUser } = user;
 
-    console.log(`✅ Login exitoso: ${email}`);
-
-    res.json({
-      message: 'Login exitoso',
-      token,
-      user: userWithoutPassword
+    // IMPORTANTE: Eliminamos el envío del token por el JSON
+    // Envía cookie con el token y respuesta JSON
+    res.cookie('auth_session', accessToken, {
+      httpOnly: true,
+      secure: false,
+      sameSite: 'lax',
+      maxAge: 86400000
+    }).json({
+      status: 'success',
+      message: 'Sesión iniciada correctamente',
+      user: cleanUser
     });
+
   } catch (error) {
-    console.error('Error en login:', error);
-    res.status(500).json({ error: 'Error en el servidor' });
+    // Manejo de errores internos
+    res.status(500).json({ error: 'Fallo interno en login' });
   }
 });
 
-// GET /api/auth/me - Obtener usuario actual
-router.get('/me', authenticateToken, (req, res) => {
-  const user = users.find(u => u.id === req.user.userId);
-  if (!user) {
-    return res.status(404).json({ error: 'Usuario no encontrado' });
+// --- MIDDLEWARE DE AUTENTICACIÓN ---
+// Función middleware para verificar la sesión del usuario
+function checkUserSession(req, res, next) {
+  // Buscamos la cookie con el nuevo nombre
+  // Obtiene el token de la cookie
+  const sessionToken = req.cookies.auth_session; 
+
+  // Si no hay token, error 401
+  if (!sessionToken) {
+    return res.status(401).json({ error: 'No existe una sesión activa' });
   }
 
-  const { password: _, ...userWithoutPassword } = user;
-  res.json(userWithoutPassword);
-});
-
-// GET /api/auth/users - Listar usuarios (solo para testing)
-router.get('/users', (req, res) => {
-  const usersWithoutPasswords = users.map(u => {
-    const { password, ...userWithoutPassword } = u;
-    return userWithoutPassword;
-  });
-  res.json(usersWithoutPasswords);
-});
-
-// Middleware de autenticación
-function authenticateToken(req, res, next) {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
-
-  if (!token) {
-    return res.status(401).json({ error: 'Token no proporcionado' });
-  }
-
-  jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
+  // Verifica el token JWT
+  jwt.verify(sessionToken, process.env.JWT_SECRET, (err, decoded) => {
+    // Si hay error, sesión inválida
     if (err) {
-      return res.status(403).json({ error: 'Token inválido o expirado' });
+      return res.status(403).json({ error: 'Sesión inválida' });
     }
-    req.user = user;
+    // Añade el usuario decodificado a req
+    req.user = decoded;
+    // Continúa
     next();
   });
 }
 
+// Ruta GET para obtener datos del usuario actual, requiere autenticación
+router.get('/me', checkUserSession, (req, res) => {
+  // Busca el usuario por ID del token decodificado
+  const user = users.find(u => u.id === req.user.userId);
+  // Si no se encuentra, error 404
+  if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
+  // Versión limpia sin contraseña
+  const { password: _, ...cleanUser } = user;
+  // Responde con los datos del usuario
+  res.json(cleanUser);
+});
+
+// Exporta el router para usarlo en server.js
 module.exports = router;
